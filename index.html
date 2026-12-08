@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจองคิวให้คำปรึกษา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Navbar -->
+  <header class="bg-[#0f172a] text-white sticky top-0 z-20 shadow-md border-b border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight">ระบบจองคิวให้คำปรึกษา</h1>
+        <p class="text-xs text-slate-300">เลือกวันเวลา หัวข้อ และสถานที่นัดหมาย</p>
+      </div>
+      <span class="bg-orange-500 text-white text-xs font-medium px-3 py-1 rounded-full shrink-0">
+        Queue System
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-20 space-y-4">
+
+    <!-- Tabs Navigation -->
+    <nav class="grid grid-cols-3 bg-white p-1 rounded-2xl shadow-sm border border-slate-200 gap-1">
+      <button
+        type="button"
+        id="tab-book"
+        onclick="switchTab('book')"
+        class="py-2.5 px-2 text-xs sm:text-sm font-medium rounded-xl bg-[#0f172a] text-white transition"
+      >
+        จองคิวปรึกษา
+      </button>
+      <button
+        type="button"
+        id="tab-list"
+        onclick="switchTab('list')"
+        class="py-2.5 px-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 transition"
+      >
+        สถานะคิวทั้งหมด
+      </button>
+      <button
+        type="button"
+        id="tab-admin"
+        onclick="switchTab('admin')"
+        class="py-2.5 px-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-100 transition"
+      >
+        สำหรับ Admin
+      </button>
+    </nav>
+
+    <!-- SECTION 1: ฟอร์มจองคิว -->
+    <section id="sec-book" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="border-b border-slate-100 pb-3 mb-5">
+        <h2 class="text-base font-semibold text-[#0f172a]">แบบฟอร์มขอนัดหมายปรึกษา</h2>
+        <p class="text-xs text-slate-500 mt-0.5">กรอกข้อมูลให้ครบถ้วน แล้วรอ Admin กดยืนยันสถานะในแท็บ "สถานะคิวทั้งหมด"</p>
+      </div>
+
+      <form id="bookingForm" class="space-y-4">
+        <!-- 1. วันและเวลา -->
+        <div>
+          <label for="slotSelect" class="block text-sm font-medium text-slate-700 mb-1.5">
+            1. เลือกวันและช่วงเวลา (ที่ Admin เปิดรับ) <span class="text-orange-600">*</span>
+          </label>
+          <select
+            id="slotSelect"
+            required
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none"
+          >
+            <option value="">-- กำลังโหลดรอบเวลา --</option>
+          </select>
+        </div>
+
+        <!-- 2. ชื่อหน่วยงาน -->
+        <div>
+          <label for="deptSelect" class="block text-sm font-medium text-slate-700 mb-1.5">
+            2. ชื่อหน่วยงาน <span class="text-orange-600">*</span>
+          </label>
+          <select
+            id="deptSelect"
+            required
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none"
+          >
+            <option value="">-- กำลังโหลดรายชื่อหน่วยงาน --</option>
+          </select>
+        </div>
+
+        <!-- 3. หัวข้อหลัก -->
+        <div>
+          <label for="mainTopicSelect" class="block text-sm font-medium text-slate-700 mb-1.5">
+            3. เรื่องที่ต้องการปรึกษา (หัวข้อหลัก) <span class="text-orange-600">*</span>
+          </label>
+          <select
+            id="mainTopicSelect"
+            onchange="renderSubTopics()"
+            required
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none"
+          >
+            <option value="">-- กำลังโหลดหัวข้อปรึกษา --</option>
+          </select>
+        </div>
+
+        <!-- หัวข้อย่อยแบบ Checkbox -->
+        <div id="subTopicContainer" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <label class="block text-sm font-medium text-[#0f172a] mb-2.5">
+            เลือกหัวข้อย่อยที่ต้องการปรึกษา (เลือกได้มากกว่า 1 ข้อ) <span class="text-orange-600">*</span>
+          </label>
+          <div id="subTopicList" class="space-y-2 text-sm text-slate-700"></div>
+        </div>
+
+        <!-- 4 & 5. ผู้แจ้งและเบอร์ติดต่อ -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="requesterName" class="block text-sm font-medium text-slate-700 mb-1.5">
+              4. ชื่อผู้แจ้ง <span class="text-orange-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="requesterName"
+              required
+              placeholder="ระบุชื่อ-สกุล ผู้ติดต่อ"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none"
+            />
+          </div>
+          <div>
+            <label for="phone" class="block text-sm font-medium text-slate-700 mb-1.5">
+              5. เบอร์ติดต่อ <span class="text-orange-600">*</span>
+            </label>
+            <input
+              type="tel"
+              id="phone"
+              required
+              placeholder="เช่น 08x-xxx-xxxx หรือ เบอร์ภายใน"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- 6. สถานที่ -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">
+            6. สถานที่นัดหมาย <span class="text-orange-600">*</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 p-3 cursor-pointer hover:bg-slate-50 transition">
+              <input
+                type="radio"
+                name="locationType"
+                value="ห้องประชุมชั้น 11"
+                checked
+                onchange="toggleLocationInput()"
+                class="w-4 h-4 accent-orange-500"
+              />
+              <span>ห้องประชุมชั้น 11</span>
+            </label>
+            <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 p-3 cursor-pointer hover:bg-slate-50 transition">
+              <input
+                type="radio"
+                name="locationType"
+                value="ที่หน่วยงาน"
+                onchange="toggleLocationInput()"
+                class="w-4 h-4 accent-orange-500"
+              />
+              <span>ที่หน่วยงาน (โปรดระบุ)</span>
+            </label>
+          </div>
+          <input
+            type="text"
+            id="locationDetail"
+            placeholder="ระบุชื่ออาคาร ชั้น หรือห้องของหน่วยงาน..."
+            class="hidden mt-2.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 text-sm shadow-sm transition cursor-pointer"
+        >
+          ยืนยันการส่งคำขอจองคิว
+        </button>
+      </form>
+    </section>
+
+    <!-- SECTION 2: สถานะการจองทั้งหมด -->
+    <section id="sec-list" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-[#0f172a]">ตารางสถานะการจองคิว</h2>
+          <p class="text-xs text-slate-500">ตรวจสอบสถานะการยืนยันจาก Admin ได้ที่นี่</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select
+            id="statusFilter"
+            onchange="renderBookings()"
+            class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 outline-none"
+          >
+            <option value="ALL">ทุกสถานะ</option>
+            <option value="รอดำเนินการ">รอดำเนินการ</option>
+            <option value="ยืนยันแล้ว">ยืนยันแล้ว</option>
+            <option value="ยกเลิก">ยกเลิก</option>
+          </select>
+          <button
+            type="button"
+            onclick="loadData()"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 text-xs font-medium transition cursor-pointer"
+          >
+            รีเฟรช
+          </button>
+        </div>
+      </div>
+
+      <div id="bookingListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- SECTION 3: หน้าจัดการสำหรับ Admin -->
+    <section id="sec-admin" class="hidden space-y-4">
+      <!-- กล่องกรอก PIN -->
+      <div id="adminLoginBox" class="bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm space-y-3">
+        <h2 class="text-base font-semibold text-[#0f172a]">เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h2>
+        <p class="text-xs text-slate-500">กรอกรหัส PIN เพื่อเปิดรอบวันเวลา และยืนยันหรือยกเลิกคิว</p>
+        <div class="pt-1">
+          <input
+            type="password"
+            id="adminPinInput"
+            maxlength="8"
+            placeholder="••••"
+            class="w-44 rounded-xl border border-slate-300 px-3 py-2.5 text-center text-lg tracking-widest focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none"
+          />
+        </div>
+        <div>
+          <button
+            type="button"
+            onclick="verifyAdmin()"
+            class="rounded-xl bg-[#0f172a] hover:bg-slate-800 text-white px-7 py-2.5 text-sm font-medium transition cursor-pointer"
+          >
+            เข้าสู่ระบบ
+          </button>
+        </div>
+      </div>
+
+      <!-- แดชบอร์ด Admin -->
+      <div id="adminDashboard" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-slate-900 text-white rounded-2xl px-4 py-3 text-xs">
+          <span>โหมดผู้ดูแลระบบ (Admin) ทำงานอยู่</span>
+          <button type="button" onclick="logoutAdmin()" class="text-orange-400 hover:underline cursor-pointer">
+            ออกจากระบบ
+          </button>
+        </div>
+
+        <!-- เปิดรอบวันเวลาใหม่ -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-semibold text-[#0f172a]">+ กำหนดรอบวันเวลาที่เปิดให้จองใหม่</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="newSlotDate" class="block text-xs text-slate-500 mb-1">วันที่</label>
+              <input
+                type="date"
+                id="newSlotDate"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-orange-500"
+              />
+            </div>
+            <div>
+              <label for="newSlotTime" class="block text-xs text-slate-500 mb-1">ช่วงเวลา</label>
+              <input
+                type="text"
+                id="newSlotTime"
+                placeholder="เช่น 09:30 - 10:30 น."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-orange-500"
+              />
+            </div>
+            <div>
+              <label for="newSlotQuota" class="block text-xs text-slate-500 mb-1">จำนวนคิวที่รับ</label>
+              <input
+                type="number"
+                id="newSlotQuota"
+                value="1"
+                min="1"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-orange-500"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="addNewSlot()"
+            class="rounded-xl bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 text-sm font-medium transition cursor-pointer"
+          >
+            บันทึกรอบเวลา
+          </button>
+        </div>
+
+        <!-- รายการจองสำหรับอนุมัติ -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-semibold text-[#0f172a]">รายการจองทั้งหมด (กดยืนยัน / ยกเลิก)</h3>
+          <div id="adminBookingList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center">
+      <div class="w-9 h-9 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+      <p class="mt-3 text-sm font-medium text-slate-700">กำลังประมวลผล...</p>
+    </div>
+  </div>
+
+  <!-- Success Modal + ปุ่มคัดลอกข้อความลงกลุ่ม LINE -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-40 p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0">
+          ✓
+        </div>
+        <div>
+          <h3 class="text-base font-semibold text-[#0f172a]">ส่งคำขอจองคิวเรียบร้อย</h3>
+          <p class="text-xs text-slate-500">คัดลอกข้อความด้านล่างส่งลงกลุ่ม LINE ได้ทันที</p>
+        </div>
+      </div>
+
+      <div
+        id="summaryTextBox"
+        class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 whitespace-pre-line leading-relaxed"
+      ></div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button
+          type="button"
+          onclick="copySummaryText()"
+          class="w-full rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white font-medium py-2.5 text-sm transition cursor-pointer"
+        >
+          คัดลอกข้อความส่งเข้ากลุ่ม LINE
+        </button>
+        <button
+          type="button"
+          onclick="closeSuccessModal()"
+          class="w-full rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 text-sm transition cursor-pointer"
+        >
+          ไปที่หน้าสถานะคิวทั้งหมด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
