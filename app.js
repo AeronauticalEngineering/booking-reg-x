@@ -100,3 +100,22 @@ function openStatusConfirm(x,t,onConfirm){
  $('statusConfirmNo').onclick=()=>d.close();
  d.showModal();$('statusConfirmNo').focus();
 }
+
+// REG X V4.2 — in-app guide (no API calls)
+(()=>{
+const guides={user:[
+['calendar','เลือกวันและเวลา',['เข้าเมนูจองคิว เลือกเดือนและวันที่เปิดรับจอง','เลือกช่วงเวลาที่มีคิวว่าง แล้วกดถัดไป']],
+['grid','เลือกหัวข้อปรึกษา',['เลือกหน่วยงานและหัวข้อหลักจาก Card หรือค้นหาชื่อ','เลือกหัวข้อย่อยได้หลายรายการ หรือกดเลือกทั้งหมด แล้วกดยืนยัน','ระบุรายละเอียดเพิ่มเติมหากมี แล้วกดถัดไป']],
+['users','ยืนยันข้อมูล',['กรอกชื่อผู้แจ้งและเบอร์ติดต่อ','เลือกห้องประชุมชั้น 11 หรือที่หน่วยงาน พร้อมระบุสถานที่','ตรวจสอบสรุปการจอง แล้วกดส่งคำขอจองคิว']],
+['shield','ติดตามผลการจอง',['คำขอใหม่มีสถานะรออนุมัติ จนกว่าผู้ดูแลจะดำเนินการ','เปิดการจองของฉันเพื่อกรองสถานะและกดดูรายละเอียด','เก็บรหัสอ้างอิงเต็มไว้เป็นส่วนตัว หากต้องการค้นหาจากเครื่องอื่น']],
+['clock','ตรวจสอบประวัติ',['เปิดเมนูประวัติเพื่อตรวจสอบรายการที่ผ่านมา','กด Card เพื่อดูรายละเอียดวัน เวลา หัวข้อ และสถานที่']]],admin:[
+['users','เข้าสู่ Admin Portal',['กดเมนูด้านขวาบนของหน้าผู้ใช้งาน','กรอกรหัสผู้ดูแลระบบเพื่อเข้าสู่ Admin Portal']],
+['grid','ดูภาพรวม',['ตรวจสอบจำนวนรายการทั้งหมดและแต่ละสถานะ','กด Card สถานะเพื่อเปิดรายการที่ต้องการ','กดรีเฟรชบน Header เพื่อโหลดข้อมูลล่าสุด']],
+['shield','จัดการคำขอจอง',['เปิดรายการจอง ตรวจสอบข้อมูลผู้แจ้งและหัวข้อย่อย','กดอนุมัติหรือไม่อนุมัติ และยืนยันใน Modal','ระบุเหตุผลเมื่อไม่อนุมัติ หรือเลือกยกเลิกตามความเหมาะสม']],
+['calendar','ตรวจสอบปฏิทิน',['เลือกเดือนในเมนูปฏิทิน','วันที่มีรายการแสดงสีตามสถานะ กดวันที่เพื่อดูนัดหมาย']],
+['clock','จัดการช่วงเวลา',['เข้าเมนูช่วงเวลา กดเพิ่มใหม่หรือแก้ไขรายการ','กำหนดวันที่ เวลาเริ่มและสิ้นสุด จำนวนคิว และสถานะเปิดรับจอง','กดบันทึกเพื่ออัปเดตข้อมูล']],
+['settings','จัดการข้อมูลตั้งต้น',['เข้าเมนูตั้งค่าเพื่อจัดการหน่วยงาน หัวข้อหลัก และหัวข้อย่อย','บันทึกข้อมูลหลังแก้ไข','กดออกจากระบบบน Header เมื่อใช้งานเสร็จ']]]};
+let role='user',page=0;const dlg=$('guideDialog');
+function draw(){const steps=guides[role],s=steps[page],p=$('guideProgress');p.replaceChildren();steps.forEach((_,i)=>p.append(el('span',undefined,i<=page?'done':'')));$('guideUser').setAttribute('aria-pressed',String(role==='user'));$('guideAdmin').setAttribute('aria-pressed',String(role==='admin'));const hero=el('div',undefined,'guideHero'),t=el('div');t.append(el('small','STEP '+(page+1)+' / '+steps.length),el('h3',s[1]));hero.append(tile(s[0]),t);const list=el('ol',undefined,'guideSteps');s[2].forEach(x=>list.append(el('li',x)));$('guideContent').replaceChildren(hero,list);$('guidePrev').disabled=page===0;$('guideNext').textContent=page===steps.length-1?'เสร็จสิ้น':'ถัดไป →';}
+$('guideOpen').onclick=()=>{role=document.body.classList.contains('adminMode')?'admin':'user';page=0;draw();dlg.showModal()};$('guideClose').onclick=()=>dlg.close();$('guideUser').onclick=()=>{role='user';page=0;draw()};$('guideAdmin').onclick=()=>{role='admin';page=0;draw()};$('guidePrev').onclick=()=>{if(page>0){page--;draw()}};$('guideNext').onclick=()=>{if(page===guides[role].length-1)dlg.close();else{page++;draw()}};
+})();
